@@ -7,14 +7,14 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAppStore } from "@/stores/app-store";
 import { AppLayout } from "@/components/layout/AppLayout";
 
+// NomadSync Pages
 const Auth = lazy(() => import("./pages/Auth"));
-const Index = lazy(() => import("./pages/Index"));
-const Vehicles = lazy(() => import("./pages/Vehicles"));
-const Trips = lazy(() => import("./pages/Trips"));
-const Drivers = lazy(() => import("./pages/Drivers"));
-const Maintenance = lazy(() => import("./pages/Maintenance"));
-const Expenses = lazy(() => import("./pages/Expenses"));
-const Analytics = lazy(() => import("./pages/Analytics"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const CreateTrip = lazy(() => import("./pages/CreateTrip"));
+const Matches = lazy(() => import("./pages/Matches"));
+const Room = lazy(() => import("./pages/Room"));
+const Itinerary = lazy(() => import("./pages/Itinerary"));
+const AgentDemo = lazy(() => import("./pages/AgentDemo"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -47,13 +47,12 @@ const App = () => (
                 </ProtectedRoute>
               }
             >
-              <Route path="/" element={<Index />} />
-              <Route path="/vehicles" element={<Vehicles />} />
-              <Route path="/trips" element={<Trips />} />
-              <Route path="/drivers" element={<Drivers />} />
-              <Route path="/maintenance" element={<Maintenance />} />
-              <Route path="/expenses" element={<Expenses />} />
-              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/create-trip" element={<CreateTrip />} />
+              <Route path="/matches" element={<Matches />} />
+              <Route path="/room" element={<Room />} />
+              <Route path="/itinerary" element={<Itinerary />} />
+              <Route path="/agent-demo" element={<AgentDemo />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

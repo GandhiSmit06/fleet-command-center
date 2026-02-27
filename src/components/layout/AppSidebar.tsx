@@ -3,25 +3,23 @@ import { cn } from "@/lib/utils";
 import { useAppStore } from "@/stores/app-store";
 import { navItems } from "@/lib/navigation";
 import {
-  LayoutDashboard, Truck, Route, Users, Wrench, Receipt, BarChart3,
-  ChevronLeft, ChevronRight, Zap,
+  LayoutDashboard, MapPin, Users, MessageCircle, CalendarCheck, Bot,
+  ChevronLeft, ChevronRight, Globe
 } from "lucide-react";
+import { translations } from "@/lib/translations";
 
 const iconMap: Record<string, React.ElementType> = {
   "layout-dashboard": LayoutDashboard,
-  truck: Truck,
-  route: Route,
-  users: Users,
-  wrench: Wrench,
-  receipt: Receipt,
-  "bar-chart-3": BarChart3,
+  "map-pin": MapPin,
+  "users": Users,
+  "message-circle": MessageCircle,
+  "calendar-check": CalendarCheck,
+  "bot": Bot
 };
 
 export function AppSidebar() {
   const location = useLocation();
-  const { sidebarCollapsed, toggleSidebar, currentRole } = useAppStore();
-
-  const filteredItems = navItems.filter((item) => item.roles.includes(currentRole));
+  const { sidebarCollapsed, toggleSidebar, t } = useAppStore();
 
   return (
     <aside
@@ -34,11 +32,11 @@ export function AppSidebar() {
       <div className="flex h-14 items-center border-b border-sidebar-border px-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary glow-primary">
-            <Zap className="h-4 w-4 text-primary-foreground" />
+            <Globe className="h-5 w-5 text-primary-foreground" />
           </div>
           {!sidebarCollapsed && (
             <span className="text-sm font-bold tracking-tight text-foreground">
-              FleetFlow
+              NomadSync
             </span>
           )}
         </div>
@@ -46,7 +44,7 @@ export function AppSidebar() {
 
       {/* Nav */}
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
-        {filteredItems.map((item) => {
+        {navItems.map((item) => {
           const Icon = iconMap[item.icon] || LayoutDashboard;
           const isActive = location.pathname === item.href;
           return (
@@ -68,7 +66,7 @@ export function AppSidebar() {
               />
               {!sidebarCollapsed && (
                 <>
-                  <span className="flex-1">{item.label}</span>
+                  <span className="flex-1">{t(item.label as keyof typeof translations.en)}</span>
                   {item.badge && (
                     <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">
                       {item.badge}

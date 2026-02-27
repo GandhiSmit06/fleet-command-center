@@ -1,164 +1,165 @@
-import { useState, useEffect } from "react";
-import { KpiCard } from "@/components/common/KpiCard";
-import { StatusBadge } from "@/components/common/StatusBadge";
-import { SkeletonCard, SkeletonTable } from "@/components/common/SkeletonCard";
-import { dashboardKpis, mockTrips, fuelSpendData, utilizationData } from "@/lib/mock-data";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Filter, RefreshCw } from "lucide-react";
+import { useAppStore } from "@/stores/app-store";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { TripStatus } from "@/lib/types";
+import { motion } from "framer-motion";
+import { MapPin, Users, Calendar, ArrowRight, DollarSign } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function Dashboard() {
-  const [loading, setLoading] = useState(true);
+  const { currentUser, t } = useAppStore();
 
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 600);
-    return () => clearTimeout(t);
-  }, []);
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
 
-  const recentTrips = mockTrips.slice(0, 6);
+  const item = {
+    hidden: { y: 20, opacity: 0 },
+    show: { y: 0, opacity: 1 }
+  };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Filter bar */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs border-border">
-            <Filter className="h-3.5 w-3.5" />
-            Filters
-          </Button>
-          <span className="text-xs text-muted-foreground">Showing data for today</span>
-        </div>
-        <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs text-muted-foreground">
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
-        </Button>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tight">{t('dash_welcome')}</h1>
+        <p className="text-muted-foreground">
+          Ready to explore the world? Here is your travel overview.
+        </p>
       </div>
 
-      {/* KPI Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {dashboardKpis.map((kpi) => (
-            <KpiCard key={kpi.label} {...kpi} />
-          ))}
-        </div>
-      )}
+      <motion.div
+        variants={container}
+        initial="hidden"
+        animate="show"
+        className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+      >
+        <motion.div variants={item}>
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Trips</CardTitle>
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">12</div>
+                <p className="text-xs text-muted-foreground">+2 from last month</p>
+            </CardContent>
+            </Card>
+        </motion.div>
+        <motion.div variants={item}>
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Travel Buddies</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">34</div>
+                <p className="text-xs text-muted-foreground">+5 new matches</p>
+            </CardContent>
+            </Card>
+        </motion.div>
+        <motion.div variants={item}>
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Upcoming</CardTitle>
+                <Calendar className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">2</div>
+                <p className="text-xs text-muted-foreground">Next trip in 5 days</p>
+            </CardContent>
+            </Card>
+        </motion.div>
+        <motion.div variants={item}>
+            <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Savings</CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">$1,250</div>
+                <p className="text-xs text-muted-foreground">Saved via cost splitting</p>
+            </CardContent>
+            </Card>
+        </motion.div>
+      </motion.div>
 
-      {/* Charts row */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-border bg-card p-5">
-          <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Fuel Spend Trend
-          </h3>
-          {loading ? (
-            <div className="h-48 animate-pulse rounded bg-muted" />
-          ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={fuelSpendData}>
-                <defs>
-                  <linearGradient id="fuelGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(172, 66%, 50%)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="hsl(172, 66%, 50%)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 15%, 16%)" />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "hsl(220, 10%, 50%)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "hsl(220, 10%, 50%)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                <Tooltip
-                  contentStyle={{ background: "hsl(220, 18%, 10%)", border: "1px solid hsl(220, 15%, 16%)", borderRadius: 8, fontSize: 12 }}
-                  formatter={(value: number) => [`$${value.toLocaleString()}`, "Spend"]}
-                />
-                <Area type="monotone" dataKey="amount" stroke="hsl(172, 66%, 50%)" fill="url(#fuelGrad)" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-
-        <div className="rounded-lg border border-border bg-card p-5">
-          <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Fleet Utilization
-          </h3>
-          {loading ? (
-            <div className="h-48 animate-pulse rounded bg-muted" />
-          ) : (
-            <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={utilizationData}>
-                <defs>
-                  <linearGradient id="utilGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(38, 92%, 50%)" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="hsl(38, 92%, 50%)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 15%, 16%)" />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "hsl(220, 10%, 50%)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "hsl(220, 10%, 50%)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
-                <Tooltip
-                  contentStyle={{ background: "hsl(220, 18%, 10%)", border: "1px solid hsl(220, 15%, 16%)", borderRadius: 8, fontSize: 12 }}
-                  formatter={(value: number) => [`${value}%`, "Utilization"]}
-                />
-                <Area type="monotone" dataKey="rate" stroke="hsl(38, 92%, 50%)" fill="url(#utilGrad)" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-      </div>
-
-      {/* Recent Trips Table */}
-      <div className="rounded-lg border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Recent Trips
-          </h3>
-          <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary">
-            View all →
-          </Button>
-        </div>
-        {loading ? (
-          <div className="p-5">
-            <SkeletonTable rows={4} />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left">
-                  <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Trip Code</th>
-                  <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Route</th>
-                  <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Driver</th>
-                  <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Vehicle</th>
-                  <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
-                  <th className="px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground text-right">Distance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentTrips.map((trip) => (
-                  <tr key={trip.id} className="border-b border-border/50 transition-colors hover:bg-secondary/30">
-                    <td className="px-5 py-3 font-mono text-xs font-medium text-primary">{trip.tripCode}</td>
-                    <td className="px-5 py-3 text-xs">
-                      <span className="text-foreground">{trip.origin}</span>
-                      <span className="mx-1.5 text-muted-foreground">→</span>
-                      <span className="text-foreground">{trip.destination}</span>
-                    </td>
-                    <td className="px-5 py-3 text-xs text-foreground">{trip.driverName}</td>
-                    <td className="px-5 py-3 text-xs text-muted-foreground">{trip.vehicleName}</td>
-                    <td className="px-5 py-3">
-                      <StatusBadge status={trip.status as any} />
-                    </td>
-                    <td className="px-5 py-3 text-right font-mono text-xs text-muted-foreground">
-                      {trip.distanceKm.toLocaleString()} km
-                    </td>
-                  </tr>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.4 }}
+            className="col-span-4"
+        >
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>{t('dash_upcoming')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {[
+                  { dest: "Kyoto, Japan", date: "Apr 15 - Apr 22", status: "Confirmed", img: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=500&auto=format&fit=crop&q=60" },
+                  { dest: "Bali, Indonesia", date: "Jun 10 - Jun 20", status: "Planning", img: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=500&auto=format&fit=crop&q=60" },
+                  { dest: "Reykjavik, Iceland", date: "Aug 05 - Aug 12", status: "Draft", img: "https://images.unsplash.com/photo-1476610182048-b716b8518aae?w=500&auto=format&fit=crop&q=60" },
+                ].map((trip, i) => (
+                  <div key={i} className="flex items-center gap-4 rounded-lg border p-3 hover:bg-muted/50 transition-colors">
+                    <img src={trip.img} alt={trip.dest} className="h-12 w-12 rounded-md object-cover" />
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-sm">{trip.dest}</h4>
+                      <p className="text-xs text-muted-foreground">{trip.date}</p>
+                    </div>
+                    <div className="text-right">
+                        <span className={`text-xs px-2 py-1 rounded-full ${
+                            trip.status === 'Confirmed' ? 'bg-green-100 text-green-700' :
+                            trip.status === 'Planning' ? 'bg-blue-100 text-blue-700' :
+                            'bg-gray-100 text-gray-700'
+                        }`}>
+                            {trip.status}
+                        </span>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5 }}
+            className="col-span-3"
+        >
+          <Card className="h-full bg-primary/5 border-primary/20">
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3">
+                <Link to="/create-trip">
+                    <Button className="w-full justify-start gap-2" variant="default">
+                        <MapPin className="h-4 w-4" />
+                        Plan a New Trip
+                    </Button>
+                </Link>
+                <Link to="/matches">
+                    <Button className="w-full justify-start gap-2" variant="outline">
+                        <Users className="h-4 w-4" />
+                        Find Travel Buddies
+                    </Button>
+                </Link>
+                <Link to="/agent-demo">
+                    <Button className="w-full justify-start gap-2" variant="outline">
+                        <ArrowRight className="h-4 w-4" />
+                        Ask AI Agent
+                    </Button>
+                </Link>
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
     </div>
   );

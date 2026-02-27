@@ -1,35 +1,51 @@
 import { create } from "zustand";
 import type { UserRole, User } from "@/lib/types";
+import { translations, Language } from "@/lib/translations";
 
 interface AppState {
   isAuthenticated: boolean;
   currentUser: User | null;
   sidebarCollapsed: boolean;
-  currentRole: UserRole;
+  currentRole: UserRole; // Keeping for compatibility, though NomadSync might simplify roles
+  language: Language;
+
   login: (role: UserRole) => void;
   logout: () => void;
   setRole: (role: UserRole) => void;
   toggleSidebar: () => void;
+  setLanguage: (lang: Language) => void;
+  t: (key: keyof typeof translations.en) => string;
 }
 
-const roleUsers: Record<UserRole, User> = {
-  fleet_manager: { id: "u1", name: "Alex Mercer", email: "alex@fleetflow.io", role: "fleet_manager" },
-  dispatcher: { id: "u2", name: "Jordan Blake", email: "jordan@fleetflow.io", role: "dispatcher" },
-  safety_officer: { id: "u3", name: "Morgan Reed", email: "morgan@fleetflow.io", role: "safety_officer" },
-  financial_analyst: { id: "u4", name: "Casey Lin", email: "casey@fleetflow.io", role: "financial_analyst" },
+// Mock User for NomadSync
+const mockUser: User = {
+  id: "u1",
+  name: "Alex Traveler",
+  email: "alex@nomadsync.com",
+  role: "fleet_manager", // Reusing existing type for now to avoid breaking types.ts immediately
+  avatar: "https://i.pravatar.cc/150?u=alex",
 };
 
-export const useAppStore = create<AppState>((set) => ({
+export const useAppStore = create<AppState>((set, get) => ({
   isAuthenticated: false,
   currentUser: null,
   sidebarCollapsed: false,
   currentRole: "fleet_manager",
+  language: "en",
+
   login: (role) =>
-    set({ isAuthenticated: true, currentUser: roleUsers[role], currentRole: role }),
+    set({ isAuthenticated: true, currentUser: mockUser, currentRole: role }),
   logout: () =>
     set({ isAuthenticated: false, currentUser: null }),
   setRole: (role) =>
-    set({ currentRole: role, currentUser: roleUsers[role] }),
+    set({ currentRole: role }),
   toggleSidebar: () =>
     set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+  setLanguage: (lang) =>
+    set({ language: lang }),
+
+  t: (key) => {
+    const lang = get().language;
+    return translations[lang][key] || key;
+  }
 }));
