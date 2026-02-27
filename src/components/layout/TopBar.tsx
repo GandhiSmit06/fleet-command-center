@@ -1,68 +1,61 @@
 import { useAppStore } from "@/stores/app-store";
 import { useLocation } from "react-router-dom";
-import { Bell, Search, LogOut, ChevronDown } from "lucide-react";
+import { Bell, Search, LogOut, ChevronDown, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import type { UserRole } from "@/lib/types";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { translations } from "@/lib/translations";
 
 const pageTitles: Record<string, string> = {
-  "/": "Command Center",
-  "/vehicles": "Vehicle Registry",
-  "/trips": "Trip Dispatch",
-  "/drivers": "Drivers & Safety",
-  "/maintenance": "Maintenance Logs",
-  "/expenses": "Expenses & Fuel",
-  "/analytics": "Analytics",
-};
-
-const roleLabels: Record<UserRole, string> = {
-  fleet_manager: "Fleet Manager",
-  dispatcher: "Dispatcher",
-  safety_officer: "Safety Officer",
-  financial_analyst: "Financial Analyst",
+  "/": "nav_dashboard",
+  "/create-trip": "nav_create_trip",
+  "/matches": "nav_matches",
+  "/room": "nav_room",
+  "/itinerary": "nav_itinerary",
+  "/agent-demo": "nav_agent",
 };
 
 export function TopBar() {
-  const { currentUser, currentRole, setRole, logout } = useAppStore();
+  const { currentUser, logout, language, setLanguage, t } = useAppStore();
   const location = useLocation();
-  const title = pageTitles[location.pathname] || "FleetFlow";
+  const titleKey = pageTitles[location.pathname] as keyof typeof translations.en;
+  const title = t(titleKey) || "NomadSync";
 
   return (
     <header className="flex h-14 items-center justify-between border-b border-border bg-card/50 px-6 backdrop-blur-sm">
       <div className="flex items-center gap-4">
         <h1 className="text-sm font-semibold text-foreground">{title}</h1>
         <span className="text-xs text-muted-foreground">
-          {new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+          {new Date().toLocaleDateString(language === 'en' ? "en-US" : "hi-IN", { weekday: "short", month: "short", day: "numeric" })}
         </span>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-4">
+
+        {/* Language Toggle */}
+        <div className="flex items-center gap-2">
+            <Globe className="h-4 w-4 text-muted-foreground" />
+            <div className="flex items-center gap-1">
+                <span className={`text-xs ${language === 'en' ? 'font-bold text-primary' : 'text-muted-foreground'}`}>EN</span>
+                <Switch
+                    checked={language === 'hi'}
+                    onCheckedChange={(checked) => setLanguage(checked ? 'hi' : 'en')}
+                    className="scale-75"
+                />
+                <span className={`text-xs ${language === 'hi' ? 'font-bold text-primary' : 'text-muted-foreground'}`}>HI</span>
+            </div>
+        </div>
+
         {/* Global Search */}
         <button className="flex h-8 items-center gap-2 rounded-md border border-border bg-secondary/50 px-3 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground">
           <Search className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Search…</span>
           <kbd className="ml-2 hidden rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono sm:inline">⌘K</kbd>
         </button>
-
-        {/* Role Switcher (dev) */}
-        <Select value={currentRole} onValueChange={(v) => setRole(v as UserRole)}>
-          <SelectTrigger className="h-8 w-auto gap-1 border-dashed border-warning/40 bg-warning/5 text-xs text-warning">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(roleLabels) as UserRole[]).map((role) => (
-              <SelectItem key={role} value={role} className="text-xs">
-                {roleLabels[role]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
 
         {/* Notifications */}
         <button className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">

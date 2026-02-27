@@ -5,19 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { Zap, Loader2, Eye, EyeOff } from "lucide-react";
+import { Loader2, Globe, Eye, EyeOff } from "lucide-react";
 import type { UserRole } from "@/lib/types";
-import authHero from "@/assets/auth-hero.jpg";
+import { translations } from "@/lib/translations";
+import { motion } from "framer-motion";
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { login } = useAppStore();
-  const [email, setEmail] = useState("alex@fleetflow.io");
+  const { login, t } = useAppStore();
+  const [email, setEmail] = useState("alex@nomadsync.com");
   const [password, setPassword] = useState("password123");
-  const [role, setRole] = useState<UserRole>("fleet_manager");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -31,38 +28,50 @@ export default function Auth() {
     setLoading(true);
     setError("");
     setTimeout(() => {
-      login(role);
+      login("fleet_manager"); // Default role
       navigate("/");
     }, 800);
   };
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left branding panel */}
-      <div className="relative hidden flex-1 lg:block">
-        <img
-          src={authHero}
-          alt="Fleet yard at night"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-background/90 via-background/70 to-background/40" />
-        <div className="relative flex h-full flex-col justify-between p-10">
+    <div className="flex min-h-screen bg-background">
+      {/* Left branding panel - Travel Themed */}
+      <div className="relative hidden flex-1 lg:flex flex-col justify-between overflow-hidden bg-zinc-900">
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop"
+            alt="Scenic mountain travel"
+            className="h-full w-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/80 via-purple-900/60 to-black/40" />
+        </div>
+
+        <div className="relative z-10 p-10">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary glow-primary">
-              <Zap className="h-5 w-5 text-primary-foreground" />
+              <Globe className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold text-foreground">FleetFlow</span>
+            <span className="text-xl font-bold text-white">NomadSync</span>
           </div>
-          <div className="max-w-md">
-            <h2 className="text-3xl font-bold leading-tight text-foreground">
-              Your logistics
-              <br />
-              <span className="text-gradient-primary">command center.</span>
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Manage your fleet, dispatch trips, track maintenance, and monitor performance — all from one powerful dashboard.
-            </p>
-          </div>
+        </div>
+
+        <div className="relative z-10 p-10 max-w-xl">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-4xl font-bold leading-tight text-white"
+          >
+            {t('login_title')}
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="mt-4 text-lg text-gray-200"
+          >
+            {t('login_subtitle')}
+          </motion.p>
         </div>
       </div>
 
@@ -70,100 +79,102 @@ export default function Auth() {
       <div className="flex w-full max-w-lg flex-col justify-center px-8 py-12 lg:px-16">
         <div className="lg:hidden mb-8 flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary glow-primary">
-            <Zap className="h-4 w-4 text-primary-foreground" />
+            <Globe className="h-4 w-4 text-primary-foreground" />
           </div>
-          <span className="text-base font-bold text-foreground">FleetFlow</span>
+          <span className="text-base font-bold text-foreground">NomadSync</span>
         </div>
 
-        <div>
-          <h1 className="text-xl font-bold text-foreground">Welcome back</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Sign in to your FleetFlow account
+        <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+        >
+          <h1 className="text-2xl font-bold text-foreground">{t('sign_in')}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Continue your journey with us.
           </p>
-        </div>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
-              className="h-10 bg-secondary/50 border-border focus:border-primary focus:ring-primary"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-xs font-medium text-muted-foreground">
-                Password
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
+                {t('email')}
               </Label>
-              <button type="button" className="text-xs text-primary hover:underline">
-                Forgot password?
-              </button>
-            </div>
-            <div className="relative">
               <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="h-10 bg-secondary/50 border-border pr-10 focus:border-primary focus:ring-primary"
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@nomadsync.com"
+                className="h-10 bg-secondary/50 border-border focus:border-primary focus:ring-primary"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
             </div>
-          </div>
 
-          <div className="flex items-center justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-xs font-medium text-muted-foreground">
+                  {t('password')}
+                </Label>
+                <button type="button" className="text-xs text-primary hover:underline">
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="h-10 bg-secondary/50 border-border pr-10 focus:border-primary focus:ring-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center gap-2">
               <Checkbox id="remember" />
               <Label htmlFor="remember" className="text-xs text-muted-foreground">
                 Remember me
               </Label>
             </div>
-          </div>
 
-          {/* Dev role picker */}
-          <div className="rounded-md border border-dashed border-warning/40 bg-warning/5 p-3">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-warning">
-              Dev Mode — Role Selector
-            </p>
-            <Select value={role} onValueChange={(v) => setRole(v as UserRole)}>
-              <SelectTrigger className="h-8 bg-background/50 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="fleet_manager" className="text-xs">Fleet Manager</SelectItem>
-                <SelectItem value="dispatcher" className="text-xs">Dispatcher</SelectItem>
-                <SelectItem value="safety_officer" className="text-xs">Safety Officer</SelectItem>
-                <SelectItem value="financial_analyst" className="text-xs">Financial Analyst</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            {error && (
+              <p className="text-xs text-destructive">{error}</p>
+            )}
 
-          {error && (
-            <p className="text-xs text-destructive">{error}</p>
-          )}
+            <Button
+              type="submit"
+              disabled={loading}
+              className="h-10 w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90 transition-all glow-primary"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : t('sign_in')}
+            </Button>
 
-          <Button
-            type="submit"
-            disabled={loading}
-            className="h-10 w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90 transition-all glow-primary"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign in"}
-          </Button>
-        </form>
+             <div className="relative mt-4">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-muted" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mt-4">
+                <Button variant="outline" type="button" className="w-full">
+                    Google
+                </Button>
+                <Button variant="outline" type="button" className="w-full">
+                    Facebook
+                </Button>
+            </div>
+          </form>
+        </motion.div>
       </div>
     </div>
   );

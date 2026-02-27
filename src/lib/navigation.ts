@@ -1,11 +1,10 @@
 import type { NavItem } from "./types";
 
 export const navItems: NavItem[] = [
-  { label: "Command Center", href: "/", icon: "layout-dashboard", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
-  { label: "Vehicles", href: "/vehicles", icon: "truck", roles: ["fleet_manager", "dispatcher"] },
-  { label: "Trip Dispatch", href: "/trips", icon: "route", roles: ["fleet_manager", "dispatcher"], badge: "4" },
-  { label: "Drivers", href: "/drivers", icon: "users", roles: ["fleet_manager", "dispatcher", "safety_officer"] },
-  { label: "Maintenance", href: "/maintenance", icon: "wrench", roles: ["fleet_manager", "safety_officer"] },
-  { label: "Expenses", href: "/expenses", icon: "receipt", roles: ["fleet_manager", "financial_analyst"] },
-  { label: "Analytics", href: "/analytics", icon: "bar-chart-3", roles: ["fleet_manager", "financial_analyst"] },
+  { label: "nav_dashboard", href: "/", icon: "layout-dashboard", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
+  { label: "nav_create_trip", href: "/create-trip", icon: "map-pin", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
+  { label: "nav_matches", href: "/matches", icon: "users", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
+  { label: "nav_room", href: "/room", icon: "message-circle", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
+  { label: "nav_itinerary", href: "/itinerary", icon: "calendar-check", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
+  { label: "nav_agent", href: "/agent-demo", icon: "bot", roles: ["fleet_manager", "dispatcher", "safety_officer", "financial_analyst"] },
 ];
